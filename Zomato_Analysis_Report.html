@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Zomato – Comprehensive Analysis Report</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root {
+    --red: #E23744;
+    --red-dark: #B52B38;
+    --red-light: #FDEAEA;
+    --orange: #971b0b;
+    --gold: #F4A823;
+    --dark: #1A0A0D;
+    --dark2: #2D1318;
+    --card-bg: #fff;
+    --text: #1A0A0D;
+    --muted: #6B4A50;
+    --border: #F0D8DA;
+    --section-bg: #FFF8F8;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #FDF5F5;
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(135deg, #1A0A0D 0%, #3D0F18 40%, #E23744 100%);
+    padding: 60px 40px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; top: -80px; right: -80px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(244,168,35,0.15) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .hero::after {
+    content: '';
+    position: absolute; bottom: -60px; left: 20%;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(226,55,68,0.2) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .hero-inner { max-width: 960px; margin: 0 auto; position: relative; z-index: 2; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(244,168,35,0.2);
+    border: 1px solid rgba(244,168,35,0.5);
+    color: var(--gold);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(32px, 5vw, 56px);
+    font-weight: 900;
+    color: #fff;
+    line-height: 1.1;
+    margin-bottom: 12px;
+  }
+  .hero h1 span { color: var(--gold); }
+  .hero-sub {
+    color: rgba(255,255,255,0.65);
+    font-size: 15px;
+    margin-bottom: 40px;
+    font-weight: 300;
+  }
+  .hero-stats {
+    display: flex; flex-wrap: wrap; gap: 20px;
+  }
+  .hero-stat {
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 12px;
+    padding: 16px 24px;
+    min-width: 140px;
+  }
+  .hero-stat .val {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: #fff;
+  }
+  .hero-stat .lbl {
+    font-size: 11px;
+    color: rgba(255,255,255,0.55);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 2px;
+  }
+  .zomato-logo {
+    position: absolute; top: 0; right: 40px;
+    font-family: 'Playfair Display', serif;
+    font-size: 80px;
+    font-weight: 900;
+    color: rgba(255,255,255,0.05);
+    pointer-events: none;
+    user-select: none;
+    line-height: 1;
+  }
+
+  /* ── LAYOUT ── */
+  .main { max-width: 960px; margin: 0 auto; padding: 50px 20px 80px; }
+
+  .section { margin-bottom: 60px; }
+  .section-header {
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 28px;
+  }
+  .section-num {
+    width: 38px; height: 38px;
+    background: var(--red);
+    color: #fff;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--dark);
+  }
+
+  /* ── INTRO CARD ── */
+  .intro-card {
+    background: var(--card-bg);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    padding: 28px 32px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  .intro-card p {
+    font-size: 15px;
+    line-height: 1.8;
+    color: #3D2025;
+    grid-column: 1 / -1;
+  }
+  .vertical-pill {
+    background: var(--red-light);
+    border: 1px solid #F5C0C4;
+    border-radius: 10px;
+    padding: 14px 18px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .vertical-pill .icon { font-size: 22px; }
+  .vertical-pill .vtitle { font-size: 13px; font-weight: 600; color: var(--red-dark); }
+  .vertical-pill .vdesc { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* ── KPI GRID ── */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px;
+    margin-bottom: 36px;
+  }
+  .kpi-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 18px;
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: var(--red);
+  }
+  .kpi-card.gold::before { background: var(--gold); }
+  .kpi-card.orange::before { background: var(--orange); }
+  .kpi-card.green::before { background: #22C55E; }
+  .kpi-card .kval {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--dark);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .kpi-card .klbl { font-size: 12px; color: var(--muted); font-weight: 500; }
+  .kpi-card .kbadge {
+    position: absolute; top: 14px; right: 14px;
+    font-size: 10px;
+    background: #DCFCE7;
+    color: #15803D;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-weight: 600;
+  }
+  .kpi-card .kbadge.warn {
+    background: #FEF3C7; color: #92400E;
+  }
+
+  /* ── CHARTS ── */
+  .chart-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 24px;
+  }
+  .chart-row.triple {
+    grid-template-columns: 2fr 1fr;
+  }
+  .chart-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+  }
+  .chart-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--dark);
+    margin-bottom: 6px;
+  }
+  .chart-card .chart-sub {
+    font-size: 12px; color: var(--muted); margin-bottom: 18px;
+  }
+  .chart-wrap { position: relative; width: 100%; }
+
+  /* ── LEGEND ── */
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 12px;
+    margin-top: 14px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .legend span { display: flex; align-items: center; gap: 5px; }
+  .legend .dot {
+    width: 10px; height: 10px;
+    border-radius: 2px; flex-shrink: 0;
+  }
+
+  /* ── ACHIEVEMENTS ── */
+  .achieve-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+  }
+  .achieve-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 20px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .achieve-icon {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+  }
+  .achieve-card h4 { font-size: 14px; font-weight: 600; color: var(--dark); }
+  .achieve-card p { font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+  /* ── DRAWBACKS ── */
+  .risk-table {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .risk-row {
+    display: grid;
+    grid-template-columns: 36px 1fr 80px 80px;
+    align-items: center;
+    padding: 14px 20px;
+    gap: 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .risk-row:last-child { border-bottom: none; }
+  .risk-row.header {
+    background: #FFF0F1;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    padding: 10px 20px;
+  }
+  .risk-icon { font-size: 18px; }
+  .risk-name { font-weight: 500; color: var(--dark); }
+  .risk-name small { display: block; font-size: 11px; color: var(--muted); font-weight: 400; margin-top: 2px; }
+  .pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    text-align: center;
+  }
+  .pill.high { background: #FECDD3; color: #9F1239; }
+  .pill.med  { background: #FEF3C7; color: #92400E; }
+  .pill.low  { background: #DCFCE7; color: #15803D; }
+
+  /* ── STRATEGY ── */
+  .strategy-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .strategy-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 18px;
+    border-top: 3px solid var(--red);
+  }
+  .strategy-card .snum {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px;
+    font-weight: 900;
+    color: var(--red-light);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .strategy-card h4 { font-size: 13px; font-weight: 600; color: var(--dark); margin-bottom: 6px; }
+  .strategy-card p { font-size: 11.5px; color: var(--muted); line-height: 1.6; }
+
+  /* ── CONCLUSION ── */
+  .conclusion {
+    background: linear-gradient(135deg, #1A0A0D, #3D0F18);
+    border-radius: 20px;
+    padding: 40px;
+    color: #fff;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    align-items: center;
+  }
+  .conclusion h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 14px;
+  }
+  .conclusion h2 span { color: var(--gold); }
+  .conclusion p {
+    font-size: 14px;
+    line-height: 1.8;
+    color: rgba(255,255,255,0.7);
+  }
+  .concl-stats { display: flex; flex-direction: column; gap: 14px; }
+  .concl-stat {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 10px;
+    padding: 14px 18px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .concl-stat .clbl { font-size: 12px; color: rgba(255,255,255,0.55); }
+  .concl-stat .cval { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: #fff; }
+  .concl-stat .ctag { font-size: 10px; background: rgba(244,168,35,0.2); color: var(--gold); padding: 2px 8px; border-radius: 10px; }
+
+  /* ── FOOTER ── */
+  .footer {
+    text-align: center;
+    padding: 30px 20px;
+    font-size: 12px;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+  }
+
+  /* ── IMAGE SECTION ── */
+  .img-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .img-frame {
+    border-radius: 14px;
+    overflow: hidden;
+    position: relative;
+    aspect-ratio: 16/9;
+    background: var(--red-light);
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+    border: 1px solid var(--border);
+  }
+  .img-frame .img-emoji { font-size: 42px; }
+  .img-frame .img-cap {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--red-dark);
+    margin-top: 6px;
+    text-align: center;
+    padding: 0 10px;
+  }
+  .img-frame.dark-bg {
+    background: var(--dark2);
+  }
+  .img-frame.dark-bg .img-cap { color: rgba(255,255,255,0.7); }
+
+  /* ── SWOT ── */
+  .swot-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .swot-cell {
+    padding: 22px 24px;
+  }
+  .swot-cell h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .swot-cell ul { list-style: none; }
+  .swot-cell ul li {
+    font-size: 12.5px;
+    line-height: 1.7;
+    color: #3D2025;
+    padding-left: 16px;
+    position: relative;
+  }
+  .swot-cell ul li::before {
+    content: '→';
+    position: absolute; left: 0;
+    font-size: 10px;
+    top: 2px;
+  }
+  .swot-cell.s { background: #F0FDF4; }
+  .swot-cell.s h4 { color: #15803D; }
+  .swot-cell.w { background: #FFF7ED; }
+  .swot-cell.w h4 { color: #C2410C; }
+  .swot-cell.o { background: #EFF6FF; }
+  .swot-cell.o h4 { color: #1D4ED8; }
+  .swot-cell.t { background: #FFF1F2; }
+  .swot-cell.t h4 { color: #BE123C; }
+
+  @media (max-width: 640px) {
+    .chart-row, .chart-row.triple { grid-template-columns: 1fr; }
+    .intro-card { grid-template-columns: 1fr; }
+    .conclusion { grid-template-columns: 1fr; }
+    .img-strip { grid-template-columns: 1fr 1fr; }
+    .swot-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════ HERO ═══════════ -->
+<div class="hero">
+  <div class="zomato-logo">Z</div>
+  <div class="hero-inner">
+    <div class="hero-badge">Comprehensive Analysis Report · 2026</div>
+    <h1>Zomato <span>(Eternal Limited)</span><br/>Market Analysis</h1>
+    <p class="hero-sub">Digital Marketing Strategy · Financial Performance · Growth Recommendations</p>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="val">$24.5B</div><div class="lbl">Market Cap</div></div>
+      <div class="hero-stat"><div class="val">₹20,243Cr</div><div class="lbl">FY25 Revenue</div></div>
+      <div class="hero-stat"><div class="val">67%</div><div class="lbl">YoY Growth</div></div>
+      <div class="hero-stat"><div class="val">800+</div><div class="lbl">Cities Served</div></div>
+      <div class="hero-stat"><div class="val">4.8L</div><div class="lbl">Delivery Partners</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+
+<!-- ═══════════ 1. INTRODUCTION ═══════════ -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-num">1</div>
+    <div class="section-title">Introduction</div>
+  </div>
+  <div class="intro-card">
+    <p>Eternal Limited, formerly known as Zomato, is a leading Indian technology company in food delivery, quick commerce (Blinkit), and related services. It has evolved from a restaurant discovery platform into a diversified technology conglomerate operating across multiple high-growth verticals.</p>
+    <div class="vertical-pill"><div class="icon"><img src="https://i.pinimg.com/736x/fb/fa/11/fbfa11a44b65deb91353db9483c71046.jpg" width="50" height="50"></div><div><div class="vtitle">Food Delivery</div><div class="vdesc">Core business · 55–58% market share</div></div></div>
+    <div class="vertical-pill"><div class="icon"><img src="https://i.pinimg.com/736x/37/2e/f6/372ef62b3165ac7dab0c4a8841b54989.jpg" width="50" height="50"></div><div><div class="vtitle">Blinkit (Quick Commerce)</div><div class="vdesc">10-min delivery · ~45% share</div></div></div>
+    <div class="vertical-pill"><div class="icon"><img src="https://i.pinimg.com/736x/93/b3/72/93b3723b19ef4e6e4fa37a58d2c039b9.jpg" width="50" height="50"></div><div><div class="vtitle">Hyperpure (B2B)</div><div class="vdesc">Restaurant ingredient supply chain</div></div></div>
+    <div class="vertical-pill"><div class="icon"><img src="data:image/png;base64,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" width="50" height="50"></div><div><div class="vtitle">District (Going-Out)</div><div class="vdesc">Events, dining-out experiences</div></div></div>
+  </div>
+</div>
+
+<!-- ═══════════ 2. DATA ANALYSIS ═══════════ -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-num">2</div>
+    <div class="section-title">Complete Data Analysis & Market Position</div>
+  </div>
+
+  <!-- KPIs -->
+  <div class="kpi-grid">
+    <div class="kpi-card"><div class="kval">$24.5B</div><div class="klbl">Market Capitalisation</div><div class="kbadge">▲ Strong</div></div>
+    <div class="kpi-card gold"><div class="kval">₹20,243Cr</div><div class="klbl">FY25 Revenue</div><div class="kbadge">▲ 67% YoY</div></div>
+    <div class="kpi-card orange"><div class="kval">57%</div><div class="klbl">Food Delivery Market Share</div><div class="kbadge">▲ Leader</div></div>
+    <div class="kpi-card green"><div class="kval">45%</div><div class="klbl">Quick Commerce Share</div><div class="kbadge">▲ #1</div></div>
+    <div class="kpi-card"><div class="kval">800+</div><div class="klbl">Cities Covered</div><div class="kbadge warn">Expanding</div></div>
+    <div class="kpi-card gold"><div class="kval">4.8L</div><div class="klbl">Delivery Partners</div><div class="kbadge warn">Regulatory Risk</div></div>
+  </div>
+
+  <!-- Revenue Chart + Market Share Pie -->
+  <div class="chart-row triple">
+    <div class="chart-card">
+      <h3>Revenue Growth Trajectory (₹ Crore)</h3>
+      <p class="chart-sub">FY22 – FY26E annual revenue with YoY growth overlay</p>
+      <div class="chart-wrap" style="height:260px"><canvas id="revenueChart" role="img" aria-label="Bar chart of Zomato revenue from FY22 to FY26">Revenue grew from 4,192 Cr in FY22 to projected 34,000 Cr in FY26.</canvas></div>
+      <div class="legend">
+        <span><span class="dot" style="background:#E23744"></span>Revenue (₹ Cr)</span>
+        <span><span class="dot" style="background:#F4A823; border-radius:50%"></span>Growth %</span>
+      </div>
+    </div>
+    <div class="chart-card">
+      <h3>Revenue by Business Vertical</h3>
+      <p class="chart-sub">FY25 revenue mix across segments</p>
+      <div class="chart-wrap" style="height:260px"><canvas id="verticalPie" role="img" aria-label="Pie chart showing revenue by business vertical">Food Delivery 62%, Blinkit 28%, Hyperpure 8%, Others 2%.</canvas></div>
+      <div class="legend">
+        <span><span class="dot" style="background:#E23744"></span>Food Delivery</span>
+        <span><span class="dot" style="background:#F4A823"></span>Blinkit</span>
+        <span><span class="dot" style="background:#FF6B35"></span>Hyperpure</span>
+        <span><span class="dot" style="background:#6366F1"></span>District</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Market Share + Customer Growth -->
+  <div class="chart-row">
+    <div class="chart-card">
+      <h3>Food Delivery Market Share — India</h3>
+      <p class="chart-sub">Competitive positioning mid-2026</p>
+      <div class="chart-wrap" style="height:220px"><canvas id="marketPie" role="img" aria-label="Doughnut chart of food delivery market share">Zomato 57%, Swiggy 38%, Others 5%.</canvas></div>
+      <div class="legend">
+        <span><span class="dot" style="background:#E23744"></span>Zomato 57%</span>
+        <span><span class="dot" style="background:#FC8019"></span>Swiggy 38%</span>
+        <span><span class="dot" style="background:#CCCCCC"></span>Others 5%</span>
+      </div>
+    </div>
+    <div class="chart-card">
+      <h3>Quick Commerce Market Share</h3>
+      <p class="chart-sub">Blinkit vs Swiggy Instamart vs Zepto</p>
+      <div class="chart-wrap" style="height:220px"><canvas id="qcPie" role="img" aria-label="Pie chart of quick commerce market share">Blinkit 45%, Swiggy Instamart 30%, Zepto 20%, Others 5%.</canvas></div>
+      <div class="legend">
+        <span><span class="dot" style="background:#F4A823"></span>Blinkit 45%</span>
+        <span><span class="dot" style="background:#FC8019"></span>Instamart 30%</span>
+        <span><span class="dot" style="background:#6366F1"></span>Zepto 20%</span>
+        <span><span class="dot" style="background:#CCCCCC"></span>Others 5%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Monthly orders trend -->
+  <div class="chart-card" style="margin-bottom:0">
+    <h3>Monthly Order Volume Trend (Millions)</h3>
+    <p class="chart-sub">Estimated monthly orders across Food Delivery + Quick Commerce (FY23–FY26)</p>
+    <div class="chart-wrap" style="height:220px"><canvas id="ordersLine" role="img" aria-label="Line chart of monthly orders">Orders grew from ~130M/month in Q1 FY23 to ~310M/month by FY26.</canvas></div>
+    <div class="legend">
+      <span><span class="dot" style="background:#E23744; border-radius:50%"></span>Food Delivery</span>
+      <span><span class="dot" style="background:#F4A823; border-radius:50%"></span>Blinkit / Quick Commerce</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ VISUAL STRIP ═══════════ -->
+<div class="img-strip" style="margin-bottom:48px">
+  <div class="img-frame"><div class="img-emoji">🍕</div><div class="img-cap">Food Delivery Operations</div></div>
+  <div class="img-frame dark-bg"><div class="img-emoji">⚡</div><div class="img-cap">Blinkit Quick Commerce</div></div>
+  <div class="img-frame"><div class="img-emoji">🛵</div><div class="img-cap">4.8 Lakh Delivery Partners</div></div>
+</div>
+
+<!-- ═══════════ 3. ACHIEVEMENTS ═══════════ -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-num">3</div>
+    <div class="section-title">Key Achievements</div>
+  </div>
+
+  <div class="achieve-grid">
+    <div class="achieve-card">
+      <div class="achieve-icon" style="background:#FEF3C7">💰</div>
+      <h4>Transition to Profitability</h4>
+      <p>Successfully turned profitable after years of growth investment, demonstrating business model viability.</p>
+    </div>
+    <div class="achieve-card">
+      <div class="achieve-icon" style="background:#EFF6FF">⚡</div>
+      <h4>Blinkit Acquisition & Scale</h4>
+      <p>Acquired and rapidly scaled Blinkit into India's leading quick-commerce platform with 45% market share.</p>
+    </div>
+    <div class="achieve-card">
+      <div class="achieve-icon" style="background:#F0FDF4">🏆</div>
+      <h4>Market Leadership</h4>
+      <p>Dominates food delivery with 55–58% share and quick commerce with ~45% across 800+ cities.</p>
+    </div>
+    <div class="achieve-card">
+      <div class="achieve-icon" style="background:#FFF1F2">❤️</div>
+      <h4>Feeding India Initiative</h4>
+      <p>Served 29+ Crore meals impacting millions of children — a powerful CSR and brand-building achievement.</p>
+    </div>
+    <div class="achieve-card">
+      <div class="achieve-icon" style="background:#F5F3FF">📱</div>
+      <h4>Brand & Marketing Innovation</h4>
+      <p>Witty social media presence, viral campaigns and influencer tie-ups made Zomato a cultural icon.</p>
+    </div>
+    <div class="achieve-card">
+      <div class="achieve-icon" style="background:#ECFDF5">🌐</div>
+      <h4>Multi-Vertical Diversification</h4>
+      <p>Expanded from restaurant discovery to food delivery, quick commerce, B2B supplies and dining-out.</p>
+    </div>
+  </div>
+
+  <!-- Achievement Progress Bars -->
+  <div class="chart-card" style="margin-top:20px">
+    <h3>Achievement Impact Score (Estimated)</h3>
+    <p class="chart-sub">Qualitative rating of key milestones on a 100-point scale</p>
+    <div class="chart-wrap" style="height:260px"><canvas id="achieveBar" role="img" aria-label="Horizontal bar chart of achievement impact scores">Profitability 85, Blinkit Scale 90, Market Leadership 88, Feeding India 75, Brand Innovation 92, Diversification 80.</canvas></div>
+  </div>
+</div>
+
+<!-- ═══════════ SWOT ═══════════ -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-num">★</div>
+    <div class="section-title">SWOT Analysis</div>
+  </div>
+  <div class="swot-grid">
+    <div class="swot-cell s">
+      <h4>💪 Strengths</h4>
+      <ul>
+        <li>Market leader in food delivery (~57%) and quick commerce (~45%)</li>
+        <li>Strong brand with viral marketing engine</li>
+        <li>Diversified revenue across 4 verticals</li>
+        <li>800+ city coverage with 4.8 lakh partners</li>
+        <li>Recently profitable — proven unit economics</li>
+      </ul>
+    </div>
+    <div class="swot-cell w">
+      <h4>⚠️ Weaknesses</h4>
+      <ul>
+        <li>High dependency on discounts affecting margins</li>
+        <li>Heavy capex for dark store expansion</li>
+        <li>Thin delivery partner pay and retention challenges</li>
+        <li>Still loss-making in newer verticals</li>
+        <li>Customer churn sensitivity to pricing</li>
+      </ul>
+    </div>
+    <div class="swot-cell o">
+      <h4>🚀 Opportunities</h4>
+      <ul>
+        <li>India's food delivery market still underpenetrated</li>
+        <li>AI-driven personalisation at scale</li>
+        <li>Tier 2/3 city expansion for quick commerce</li>
+        <li>Subscription and loyalty monetisation</li>
+        <li>International expansion leveraging technology</li>
+      </ul>
+    </div>
+    <div class="swot-cell t">
+      <h4>🔴 Threats</h4>
+      <ul>
+        <li>Intense competition from Swiggy, Zepto, Reliance</li>
+        <li>Regulatory risks in gig economy</li>
+        <li>Data privacy regulations and app-store dependence</li>
+        <li>Restaurant aggregation consolidation</li>
+        <li>Macro slowdown reducing discretionary spending</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ 4. DRAWBACKS ═══════════ -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-num">4</div>
+    <div class="section-title">Major Drawbacks & Challenges</div>
+  </div>
+
+  <div class="risk-table">
+    <div class="risk-row header">
+      <div></div>
+      <div>Challenge</div>
+      <div>Severity</div>
+      <div>Status</div>
+    </div>
+    <div class="risk-row">
+      <div class="risk-icon">⚔️</div>
+      <div class="risk-name">Intense Competition<small>Swiggy, Zepto, Reliance JioMart</small></div>
+      <div><span class="pill high">High</span></div>
+      <div><span class="pill med">Ongoing</span></div>
+    </div>
+    <div class="risk-row">
+      <div class="risk-icon">🏗️</div>
+      <div class="risk-name">High Capex — Dark Stores<small>Blinkit expansion costs</small></div>
+      <div><span class="pill high">High</span></div>
+      <div><span class="pill med">Active</span></div>
+    </div>
+    <div class="risk-row">
+      <div class="risk-icon">⚖️</div>
+      <div class="risk-name">Regulatory / Gig-Economy Risks<small>Labour laws, classification</small></div>
+      <div><span class="pill med">Medium</span></div>
+      <div><span class="pill low">Monitoring</span></div>
+    </div>
+    <div class="risk-row">
+      <div class="risk-icon">💸</div>
+      <div class="risk-name">Discount Dependency<small>Margin pressure from promotions</small></div>
+      <div><span class="pill med">Medium</span></div>
+      <div><span class="pill med">Improving</span></div>
+    </div>
+    <div class="risk-row">
+      <div class="risk-icon">📈</div>
+      <div class="risk-name">Quick Commerce Profitability<small>Execution & scale challenges</small></div>
+      <div><span class="pill high">High</span></div>
+      <div><span class="pill med">In Progress</span></div>
+    </div>
+  </div>
+
+  <!-- Risk radar alternative — bar chart -->
+  <div class="chart-card" style="margin-top:20px">
+    <h3>Risk Severity Assessment</h3>
+    <p class="chart-sub">Estimated risk score (1–10) across major challenge areas</p>
+    <div class="chart-wrap" style="height:240px"><canvas id="riskBar" role="img" aria-label="Horizontal bar chart of risk severity">Competition 8.5, Capex 8.0, Regulation 6.0, Discounts 7.0, QC Profitability 7.5.</canvas></div>
+  </div>
+</div>
+
+<!-- ═══════════ 5. DIGITAL MARKETING ═══════════ -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-num">5</div>
+    <div class="section-title">Current Digital Marketing Strategy & Recommendations</div>
+  </div>
+
+  <!-- Strengths radar via doughnut -->
+  <div class="chart-row">
+    <div class="chart-card">
+      <h3>Current Marketing Channel Mix (Est. Budget %)</h3>
+      <p class="chart-sub">Estimated spend distribution across channels</p>
+      <div class="chart-wrap" style="height:220px"><canvas id="mktPie" role="img" aria-label="Pie chart of marketing channel budget">Social Media 30%, SEO/ASO 20%, Influencers 18%, Push/Email 15%, Paid Ads 12%, Others 5%.</canvas></div>
+      <div class="legend">
+        <span><span class="dot" style="background:#E23744"></span>Social 30%</span>
+        <span><span class="dot" style="background:#F4A823"></span>SEO 20%</span>
+        <span><span class="dot" style="background:#6366F1"></span>Influencers 18%</span>
+        <span><span class="dot" style="background:#22C55E"></span>Push 15%</span>
+        <span><span class="dot" style="background:#FF6B35"></span>Paid Ads 12%</span>
+        <span><span class="dot" style="background:#CCCCCC"></span>Others 5%</span>
+      </div>
+    </div>
+    <div class="chart-card">
+      <h3>Marketing ROI Score by Channel</h3>
+      <p class="chart-sub">Estimated return-on-investment index (higher = better)</p>
+      <div class="chart-wrap" style="height:220px"><canvas id="roiBar" role="img" aria-label="Bar chart of marketing ROI by channel">SEO 87, Social 82, Push 78, Influencer 70, Paid Ads 65, AR/VR 90 (projected).</canvas></div>
+    </div>
+  </div>
+
+  <!-- 7 Recommendations -->
+  <div class="strategy-grid">
+    <div class="strategy-card"><div class="snum">01</div><h4>AI Personalisation</h4><p>Leverage machine learning for hyper-local campaigns and personalised food recommendations at scale.</p></div>
+    <div class="strategy-card"><div class="snum">02</div><h4>Video-First Content</h4><p>Expand YouTube Shorts and Instagram Reels showing 10-min Blinkit deliveries and food stories.</p></div>
+    <div class="strategy-card"><div class="snum">03</div><h4>Feeding India Branding</h4><p>Integrate CSR storytelling into ad campaigns to build emotional brand equity with 29+ Cr meals served.</p></div>
+    <div class="strategy-card"><div class="snum">04</div><h4>Regional Influencers</h4><p>Partner with Tier 2/3 micro-influencers and regional celebrities to tap under-penetrated markets.</p></div>
+    <div class="strategy-card"><div class="snum">05</div><h4>AR/VR Food Experiences</h4><p>Invest in immersive restaurant previews and interactive menus using augmented reality.</p></div>
+    <div class="strategy-card"><div class="snum">06</div><h4>Loyalty & Subscriptions</h4><p>Build data-driven Zomato Gold upgrades and gamified rewards to reduce churn and drive repeat orders.</p></div>
+    <div class="strategy-card"><div class="snum">07</div><h4>Eco-Friendly Campaigns</h4><p>Sustainability and green-packaging campaigns aligned with conscious consumer trends for brand premium.</p></div>
+  </div>
+
+  <!-- Projected growth chart -->
+  <div class="chart-card">
+    <h3>Projected Revenue Impact of Marketing Initiatives (₹ Cr)</h3>
+    <p class="chart-sub">Incremental revenue potential if all 7 recommendations are implemented over 3 years</p>
+    <div class="chart-wrap" style="height:230px"><canvas id="projectionChart" role="img" aria-label="Grouped bar chart showing baseline vs projected revenue with marketing initiatives">Baseline vs projected revenue for FY26, FY27, FY28 showing increasing gap from initiatives.</canvas></div>
+    <div class="legend">
+      <span><span class="dot" style="background:#CBD5E1"></span>Baseline Revenue</span>
+      <span><span class="dot" style="background:#E23744"></span>Projected with Initiatives</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ 6. CONCLUSION ═══════════ -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-num">6</div>
+    <div class="section-title">Conclusion</div>
+  </div>
+  <div class="conclusion">
+    <div>
+      <h2>Zomato's Path to <span>Dominance</span></h2>
+      <p>Zomato has transformed from a restaurant discovery platform into a diversified technology giant. With focused digital enhancements — AI personalisation, regional expansion, sustainability branding, and immersive experiences — it can further cement market leadership and unlock the next phase of growth.</p>
+      <p style="margin-top:14px">The company's proven ability to execute (Blinkit acquisition, profitability milestone, 800+ city coverage) signals strong management capability to navigate competition and regulatory headwinds.</p>
+    </div>
+    <div class="concl-stats">
+      <div class="concl-stat"><div><div class="clbl">Market Dominance</div><div class="cval">Food Delivery</div></div><div class="ctag">#1 India</div></div>
+      <div class="concl-stat"><div><div class="clbl">Quick Commerce</div><div class="cval">Blinkit</div></div><div class="ctag">~45% Share</div></div>
+      <div class="concl-stat"><div><div class="clbl">Revenue Growth</div><div class="cval">67% YoY</div></div><div class="ctag">FY25</div></div>
+      <div class="concl-stat"><div><div class="clbl">CSR Impact</div><div class="cval">29+ Cr Meals</div></div><div class="ctag">Feeding India</div></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<div class="footer">
+  Zomato (Eternal Limited) Comprehensive Analysis Report · Prepared 2026-06-05 · For Academic/Project Use
+</div>
+
+<script>
+const red = '#E23744', gold = '#F4A823', orange = '#FF6B35', purple = '#6366F1', green = '#22C55E', gray = '#CBD5E1', teal = '#14B8A6';
+
+// 1. Revenue Bar + Line
+new Chart(document.getElementById('revenueChart'), {
+  data: {
+    labels: ['FY22','FY23','FY24','FY25','FY26E'],
+    datasets: [
+      { type:'bar', label:'Revenue (₹ Cr)', data:[4192, 7079, 12114, 20243, 34000],
+        backgroundColor: ['#FECDD3','#FDA4AF','#F87171',red,'#B91C1C'],
+        borderRadius: 6, yAxisID:'y' },
+      { type:'line', label:'YoY Growth %', data:[null, 69, 71, 67, 68],
+        borderColor: gold, backgroundColor:'transparent',
+        pointBackgroundColor: gold, pointRadius:5,
+        tension:0.4, yAxisID:'y2', borderDash:[4,3] }
+    ]
+  },
+  options: {
+    responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false} },
+    scales:{
+      y:{ grid:{color:'rgba(0,0,0,0.05)'}, ticks:{callback:v=>v>=1000?'₹'+(v/1000)+'K':'₹'+v, font:{size:10}} },
+      y2:{ position:'right', grid:{display:false}, ticks:{callback:v=>v+'%', font:{size:10}}, min:0, max:100 },
+      x:{ grid:{display:false}, ticks:{font:{size:11}} }
+    }
+  }
+});
+
+// 2. Revenue by vertical pie
+new Chart(document.getElementById('verticalPie'), {
+  type:'doughnut',
+  data:{
+    labels:['Food Delivery','Blinkit','Hyperpure','District'],
+    datasets:[{ data:[62,28,8,2], backgroundColor:[red,gold,orange,purple], borderWidth:2, borderColor:'#fff', hoverOffset:6 }]
+  },
+  options:{ responsive:true, maintainAspectRatio:false, cutout:'60%', plugins:{legend:{display:false}} }
+});
+
+// 3. Market share donut
+new Chart(document.getElementById('marketPie'), {
+  type:'doughnut',
+  data:{
+    labels:['Zomato','Swiggy','Others'],
+    datasets:[{ data:[57,38,5], backgroundColor:[red,'#FC8019','#D1D5DB'], borderWidth:2, borderColor:'#fff', hoverOffset:6 }]
+  },
+  options:{ responsive:true, maintainAspectRatio:false, cutout:'65%', plugins:{legend:{display:false}} }
+});
+
+// 4. Quick commerce pie
+new Chart(document.getElementById('qcPie'), {
+  type:'pie',
+  data:{
+    labels:['Blinkit','Instamart','Zepto','Others'],
+    datasets:[{ data:[45,30,20,5], backgroundColor:[gold,'#FC8019',purple,'#D1D5DB'], borderWidth:2, borderColor:'#fff', hoverOffset:6 }]
+  },
+  options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}} }
+});
+
+// 5. Orders line
+new Chart(document.getElementById('ordersLine'), {
+  type:'line',
+  data:{
+    labels:['Q1 FY23','Q2 FY23','Q3 FY23','Q4 FY23','Q1 FY24','Q2 FY24','Q3 FY24','Q4 FY24','Q1 FY25','Q2 FY25','Q3 FY25','Q4 FY25','Q1 FY26'],
+    datasets:[
+      { label:'Food Delivery', data:[100,106,112,118,125,132,140,148,155,162,168,175,185],
+        borderColor:red, backgroundColor:'rgba(226,55,68,0.08)', fill:true, tension:0.4, pointRadius:3 },
+      { label:'Quick Commerce', data:[10,15,22,30,38,46,56,68,82,96,112,128,145],
+        borderColor:gold, backgroundColor:'rgba(244,168,35,0.08)', fill:true, tension:0.4, pointRadius:3, borderDash:[4,2] }
+    ]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{
+      y:{grid:{color:'rgba(0,0,0,0.05)'}, ticks:{callback:v=>v+'M', font:{size:10}}},
+      x:{grid:{display:false}, ticks:{font:{size:9}, maxRotation:45}}
+    }
+  }
+});
+
+// 6. Achievements horizontal bar
+new Chart(document.getElementById('achieveBar'), {
+  type:'bar',
+  data:{
+    labels:['Brand Innovation','Blinkit Scale','Market Leadership','Profitability','Diversification','Feeding India'],
+    datasets:[{ label:'Impact Score', data:[92,90,88,85,80,75],
+      backgroundColor:[red,gold,orange,purple,teal,green],
+      borderRadius:6 }]
+  },
+  options:{
+    indexAxis:'y', responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{
+      x:{min:0, max:100, grid:{color:'rgba(0,0,0,0.05)'}, ticks:{font:{size:10}}},
+      y:{grid:{display:false}, ticks:{font:{size:11}}}
+    }
+  }
+});
+
+// 7. Risk bar
+new Chart(document.getElementById('riskBar'), {
+  type:'bar',
+  data:{
+    labels:['Competition','Capex (Dark Stores)','QC Profitability','Discount Dependency','Regulatory'],
+    datasets:[{ label:'Risk Score', data:[8.5,8.0,7.5,7.0,6.0],
+      backgroundColor:['#EF4444','#F87171','#FB923C','#FBBF24','#FDE68A'],
+      borderRadius:6 }]
+  },
+  options:{
+    indexAxis:'y', responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{
+      x:{min:0, max:10, grid:{color:'rgba(0,0,0,0.05)'}, ticks:{font:{size:10}}},
+      y:{grid:{display:false}, ticks:{font:{size:11}}}
+    }
+  }
+});
+
+// 8. Marketing channel pie
+new Chart(document.getElementById('mktPie'), {
+  type:'doughnut',
+  data:{
+    labels:['Social Media','SEO/ASO','Influencers','Push/Email','Paid Ads','Others'],
+    datasets:[{ data:[30,20,18,15,12,5],
+      backgroundColor:[red,gold,purple,green,orange,gray],
+      borderWidth:2, borderColor:'#fff', hoverOffset:6 }]
+  },
+  options:{ responsive:true, maintainAspectRatio:false, cutout:'58%', plugins:{legend:{display:false}} }
+});
+
+// 9. ROI bar
+new Chart(document.getElementById('roiBar'), {
+  type:'bar',
+  data:{
+    labels:['AR/VR (Proj.)','SEO/ASO','Social','Push/Email','Influencers','Paid Ads'],
+    datasets:[{ label:'ROI Index', data:[90,87,82,78,70,65],
+      backgroundColor:[green,teal,red,orange,purple,gray],
+      borderRadius:6 }]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{
+      y:{min:0, max:100, grid:{color:'rgba(0,0,0,0.05)'}, ticks:{font:{size:10}}},
+      x:{grid:{display:false}, ticks:{font:{size:10}}}
+    }
+  }
+});
+
+// 10. Projection grouped bar
+new Chart(document.getElementById('projectionChart'), {
+  type:'bar',
+  data:{
+    labels:['FY26E','FY27E','FY28E'],
+    datasets:[
+      { label:'Baseline Revenue', data:[34000, 46000, 60000],
+        backgroundColor:gray, borderRadius:6 },
+      { label:'With Marketing Initiatives', data:[36500, 52000, 72000],
+        backgroundColor:red, borderRadius:6 }
+    ]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{
+      y:{grid:{color:'rgba(0,0,0,0.05)'}, ticks:{callback:v=>'₹'+(v/1000)+'K Cr', font:{size:10}}},
+      x:{grid:{display:false}, ticks:{font:{size:11}}}
+    }
+  }
+});
+</script>
+</body>
+</html>
